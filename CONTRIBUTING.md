@@ -108,6 +108,8 @@ git branch -d feat/persistance-lecture-slds
 
 Le titre de la PR devient le message du commit sur `main` (à cause du « Squash and merge ») : soignez-le.
 
+Les chemins suivis doivent rester compatibles avec Windows : pas de caractères réservés (`< > : " / \ | ? *`), pas de nom de périphérique (`CON`, `NUL`, `COM1`…), ni de nom se terminant par un point ou un espace. La CI vérifie ces règles avant de lancer le build Windows.
+
 ## 5. Pull Requests et relectures
 
 **Une bonne PR :**

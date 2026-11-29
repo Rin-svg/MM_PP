@@ -38,7 +38,7 @@ jobs:
               .filter(entry => entry.type === "blob")
               .map(entry => entry.path)
               .filter(path => path.split("/").some(segment =>
-                /[<>:"|?*\x00-\x1f]/.test(segment)
+                /[<>:"|?*\\\x00-\x1f]/.test(segment)
                 || /[. ]$/.test(segment)
                 || /^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\..*)?$/i.test(segment)
               ));
