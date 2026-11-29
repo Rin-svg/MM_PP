@@ -20,7 +20,7 @@ jobs:
             const { data: commit } = await github.rest.git.getCommit({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              sha
+              commit_sha: sha
             });
             const { data: tree } = await github.rest.git.getTree({
               owner: context.repo.owner,
