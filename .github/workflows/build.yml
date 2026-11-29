@@ -7,7 +7,50 @@ on:
     branches: [ "main" ]
 
 jobs:
+  validate-windows-paths:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Validate tracked paths for Windows compatibility
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const sha = context.payload.pull_request?.head?.sha ?? context.sha;
+            const { data: commit } = await github.rest.git.getCommit({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: sha
+            });
+            const { data: tree } = await github.rest.git.getTree({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tree_sha: commit.tree.sha,
+              recursive: "true"
+            });
+
+            if (tree.truncated) {
+              core.setFailed("Could not validate every tracked path because the Git tree was truncated.");
+              return;
+            }
+
+            const invalidPaths = tree.tree
+              .filter(entry => entry.type === "blob")
+              .map(entry => entry.path)
+              .filter(path => path.split("/").some(segment =>
+                /[<>:"|?*\\\x00-\x1f]/.test(segment)
+                || /[. ]$/.test(segment)
+                || /^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\..*)?$/i.test(segment)
+              ));
+
+            if (invalidPaths.length > 0) {
+              core.setFailed(
+                `These tracked paths are not Windows-compatible:\n${invalidPaths.map(path => `- ${path}`).join("\n")}`
+              );
+            }
+
   build:
+    needs: validate-windows-paths
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
