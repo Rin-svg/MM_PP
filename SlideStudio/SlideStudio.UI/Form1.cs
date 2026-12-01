@@ -1161,7 +1161,7 @@ public partial class Form1 : Form, IMainView, ISelectionView
             RowCount = rows,
             AutoSize = false
         };
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 92));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 104));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         for (int row = 0; row < rows; row++)
         {
