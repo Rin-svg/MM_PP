@@ -1096,6 +1096,7 @@ public partial class Form1 : Form, IMainView, ISelectionView
         _textColorButton.Text = "Couleur du texte…";
         _textColorButton.AccessibleName = "Choisir la couleur du texte sélectionné";
         _textColorButton.Dock = DockStyle.Top;
+        _textColorButton.Height = 36;
         _textColorButton.Click += (_, _) => ChooseElementColor(_textColorButton, textSelection: true);
 
         RoundedGroupBox shapeGroup = new()
