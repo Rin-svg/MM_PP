@@ -206,3 +206,12 @@ Attention : `reset --hard` efface les modifications **non commitées**. Si vous 
 3. **Fusion** : dans *General → Pull Requests*, autoriser « Squash merging » et cocher la suppression automatique des branches fusionnées.
 4. **Suivi** : créer une **Issue** par tâche du README (étiquette ou assigné = le responsable) et un tableau *Projects* avec les colonnes « À faire », « En cours », « En revue », « Terminé ».
 5. Ajouter `.github/pull_request_template.md` (modèle de PR fourni avec ce guide) : GitHub l'affichera automatiquement à chaque nouvelle PR.
+
+## Checklist de validation avant Pull Request
+
+Avant de soumettre une PR sur GitHub, assurez-vous que chaque point est validé :
+- [ ] Compilation complète sans avertissement : `dotnet build SlideStudio.sln -c Release`
+- [ ] Exécution réussie des 4 suites de tests (`Core`, `Presenters`, `Infrastructure`, `UI`).
+- [ ] Respect du formatage défini dans `.editorconfig`.
+- [ ] Commentaires en français utilisant les balises du projet (`POURQUOI`, `SÉCURITÉ`, `ROBUSTESSE`, `LIMITE`).
+
