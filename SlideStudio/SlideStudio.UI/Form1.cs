@@ -1045,7 +1045,8 @@ public partial class Form1 : Form, IMainView, ISelectionView
         {
             Text = "Texte sélectionné",
             Dock = DockStyle.Top,
-            Height = 214,
+            Height = 222,
+            Margin = new Padding(0, 8, 0, 0),
             Padding = new Padding(8)
         };
         TableLayoutPanel textLayout = CreatePropertyLayout(5);
@@ -1102,7 +1103,8 @@ public partial class Form1 : Form, IMainView, ISelectionView
         {
             Text = "Forme sélectionnée",
             Dock = DockStyle.Top,
-            Height = 142,
+            Height = 150,
+            Margin = new Padding(0, 8, 0, 0),
             Padding = new Padding(8)
         };
         _shapeFillButton.Text = "Remplissage…";
