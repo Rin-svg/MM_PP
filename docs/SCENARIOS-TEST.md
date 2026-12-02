@@ -51,3 +51,8 @@
 2. Déplacer la forme à la souris puis modifier la couleur du texte.
 3. Appuyer deux fois sur `Ctrl + Z` : le texte retrouve sa couleur initiale, puis la forme revient à sa position de départ en un seul pas.
 4. Appuyer deux fois sur `Ctrl + Y` : les deux modifications sont rétablies dans l'ordre exact.
+## Scénario : Performance et cache des miniatures (500 diapositives)
+
+1. Charger une présentation contenant jusqu'à 500 diapositives.
+2. Faire défiler rapidement le panneau latéral des miniatures de haut en bas.
+3. Vérifier l'absence de gel de l'interface et le maintien de la mémoire sous le plafond de 24 Mo du cache LRU (`ThumbnailCache`).
