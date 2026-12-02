@@ -165,3 +165,9 @@ Une diapositive peut contenir différents types d'éléments positionnés et mis
 | `Suppr` / `Échap` | Canevas | Supprimer la sélection ou tout désélectionner |
 | `F5` | Fenêtre principale | Démarrer le diaporama en plein écran |
 | `Flèches` / `Espace` / `Échap` | Diaporama | Naviguer entre les diapositives ou quitter |
+## Format de fichier `.slds`
+
+Une présentation enregistrée avec SlideStudio utilise l'extension `.slds` (archive ZIP standard) structurée ainsi :
+* `presentation.json` : contient la hiérarchie des diapositives, les propriétés de mise en page, les formes et les zones de texte.
+* `media/` : stocke les ressources images intégrées après vérification de leur format, de leur poids et de leurs dimensions par `MediaStore`.
+
