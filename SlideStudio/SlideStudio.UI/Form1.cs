@@ -1115,10 +1115,15 @@ public partial class Form1 : Form, IMainView, ISelectionView
         _shapeFillButton.Text = "Remplissage…";
         _shapeFillButton.AccessibleName = "Choisir le remplissage de la forme sélectionnée";
         _shapeFillButton.Dock = DockStyle.Top;
+                // POURQUOI : Éviter que les boutons de remplissage et de contour ne soient collés.
+        _shapeFillButton.Margin = new Padding(0, 4, 0, 4);
+
         _shapeFillButton.Click += (_, _) => ChooseElementColor(_shapeFillButton, textSelection: false, fill: true);
         _shapeStrokeButton.Text = "Contour…";
         _shapeStrokeButton.AccessibleName = "Choisir le contour de la forme sélectionnée";
         _shapeStrokeButton.Dock = DockStyle.Top;
+         _shapeStrokeButton.Margin = new Padding(0, 4, 0, 6);
+
         _shapeStrokeButton.Click += (_, _) => ChooseElementColor(_shapeStrokeButton, textSelection: false, fill: false);
         _shapeStrokeWidthEditor.Minimum = 0;
         _shapeStrokeWidthEditor.AccessibleName = "Épaisseur du contour de la forme sélectionnée";
