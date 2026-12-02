@@ -1041,6 +1041,8 @@ public partial class Form1 : Form, IMainView, ISelectionView
         _elementList.MouseUp += ElementList_MouseUp;
         elementsGroup.Controls.Add(_elementList);
 
+        // POURQUOI : Espacer la section texte du reste du panneau pour une lecture plus claire.
+
         RoundedGroupBox textGroup = new()
         {
             Text = "Texte sélectionné",
@@ -1097,6 +1099,9 @@ public partial class Form1 : Form, IMainView, ISelectionView
         _textColorButton.Text = "Couleur du texte…";
         _textColorButton.AccessibleName = "Choisir la couleur du texte sélectionné";
         _textColorButton.Dock = DockStyle.Top;
+                // POURQUOI : Ajouter un léger espace vertical au-dessus du bouton de couleur du texte.
+        _textColorButton.Margin = new Padding(0, 6, 0, 4);
+
         _textColorButton.Click += (_, _) => ChooseElementColor(_textColorButton, textSelection: true);
 
         RoundedGroupBox shapeGroup = new()
