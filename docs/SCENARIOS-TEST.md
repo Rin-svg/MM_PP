@@ -44,3 +44,10 @@
 - Enregistrer, fermer, rouvrir le fichier `.slds` et vérifier la fidélité des diapositives et des médias.
 - Parcourir le diaporama, puis exporter la présentation en PNG et en PDF.
 - Refaire le parcours principal au clavier et vérifier les annonces du lecteur d'écran.
+
+## Scénario : Cohérence de l'historique Annuler / Rétablir
+
+1. Créer une nouvelle présentation et ajouter une forme ainsi qu'une zone de texte.
+2. Déplacer la forme à la souris puis modifier la couleur du texte.
+3. Appuyer deux fois sur `Ctrl + Z` : le texte retrouve sa couleur initiale, puis la forme revient à sa position de départ en un seul pas.
+4. Appuyer deux fois sur `Ctrl + Y` : les deux modifications sont rétablies dans l'ordre exact.
