@@ -215,3 +215,8 @@ Avant de soumettre une PR sur GitHub, assurez-vous que chaque point est validé 
 - [ ] Respect du formatage défini dans `.editorconfig`.
 - [ ] Commentaires en français utilisant les balises du projet (`POURQUOI`, `SÉCURITÉ`, `ROBUSTESSE`, `LIMITE`).
 
+## Gestion des erreurs et validation
+
+* **Validation préventive :** Toute donnée externe (fichier `.slds`, image importée, saisie texte) doit être validée via `DocumentRules` avant modification de l'état.
+* **Exceptions métier :** Utiliser `DocumentValidationException` pour signaler clairement les violations de règles (taille maximale dépassée, format non supporté).
+* **Zéro crash silencieux :** Aucune exception ne doit être ignorée dans un bloc `catch` vide sans journalisation ou retour utilisateur.
