@@ -150,3 +150,8 @@ Une diapositive peut contenir différents types d'éléments positionnés et mis
 - **Texte :** zones de texte avec alignement et mise en forme (dont le texte souligné).
 - **Formes :** formes géométriques configurables (dimensions, position, ordre d'affichage et propriétés).
 - **Images :** médias intégrés au document et gérés via le magasin de médias du projet (`MediaStore`).
+## Dépannage courant
+
+* **Erreur de compilation liée aux avertissements :** Le projet traite les avertissements comme des erreurs (`TreatWarningsAsErrors`). Corrigez tout avertissement C# avant de commiter.
+* **Impossible de lancer `SlideStudio.UI` :** Ce projet cible `net10.0-windows` et nécessite Windows ainsi que le SDK .NET 10 installé.
+* **Échec des tests UI sous Linux/macOS :** Exécutez uniquement `dotnet test tests/SlideStudio.Core.Tests` sur les systèmes non-Windows.
