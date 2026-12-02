@@ -142,3 +142,11 @@ Jamais de push direct sur `main`, jamais de `git push --force` sur une branche p
 - Toute entrée venant de l'extérieur (fichier, saisie, presse-papiers) est validée en **liste blanche**.
 - Pas de `// TODO` dans le code fusionné : une tâche à faire est une Issue.
 - Les avertissements du compilateur sont des erreurs : on corrige, on ne désactive pas une règle sans en parler au groupe.
+
+## Éléments d'une diapositive
+
+Une diapositive peut contenir différents types d'éléments positionnés et mis en forme sur le canevas :
+
+- **Texte :** zones de texte avec alignement et mise en forme (dont le texte souligné).
+- **Formes :** formes géométriques configurables (dimensions, position, ordre d'affichage et propriétés).
+- **Images :** médias intégrés au document et gérés via le magasin de médias du projet (`MediaStore`).
