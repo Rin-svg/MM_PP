@@ -25,3 +25,8 @@ Tests d’exportation – SlideStudio
 4. Validation
 
 Les tests seront exécutés sur Windows lorsque l’exportation sera intégrée à l’application. Les résultats seront consignés après vérification.
+## Validation des exports PNG et PDF multi-diapositives
+
+* **Export PNG :** Vérifier que chaque diapositive exportée conserve ses proportions, ses polices et le bon ordre de superposition des éléments.
+* **Export PDF :** Vérifier qu'un document de N diapositives génère exactement N pages PDF lisibles sans rognage des marges.
+* **Caractères spéciaux :** Tester l'export avec un titre contenant des accents ou espaces pour valider la compatibilité des chemins Windows.
