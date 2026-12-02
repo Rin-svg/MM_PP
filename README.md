@@ -155,3 +155,13 @@ Une diapositive peut contenir différents types d'éléments positionnés et mis
 * **Erreur de compilation liée aux avertissements :** Le projet traite les avertissements comme des erreurs (`TreatWarningsAsErrors`). Corrigez tout avertissement C# avant de commiter.
 * **Impossible de lancer `SlideStudio.UI` :** Ce projet cible `net10.0-windows` et nécessite Windows ainsi que le SDK .NET 10 installé.
 * **Échec des tests UI sous Linux/macOS :** Exécutez uniquement `dotnet test tests/SlideStudio.Core.Tests` sur les systèmes non-Windows.
+## Raccourcis clavier principaux
+
+| Raccourci | Contexte | Action |
+| :--- | :--- | :--- |
+| `Ctrl + N` / `Ctrl + O` / `Ctrl + S` | Fenêtre principale | Créer, ouvrir ou enregistrer une présentation |
+| `Ctrl + Z` / `Ctrl + Y` | Édition | Annuler ou rétablir la dernière modification |
+| `Ctrl + A` | Canevas | Sélectionner tous les éléments de la diapositive |
+| `Suppr` / `Échap` | Canevas | Supprimer la sélection ou tout désélectionner |
+| `F5` | Fenêtre principale | Démarrer le diaporama en plein écran |
+| `Flèches` / `Espace` / `Échap` | Diaporama | Naviguer entre les diapositives ou quitter |
