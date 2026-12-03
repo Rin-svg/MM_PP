@@ -339,7 +339,18 @@ public sealed class SldsDocumentStorage : IDocumentStorage
                 elements.Add(ConvertToElement(elementDto));
             }
 
-            slides.Add(new Slide(slideId, background, elements));
+            Slide slide = new(slideId, background, elements);
+            if (slideDto.Transition is not null)
+            {
+                if (!TryParseEnum(slideDto.Transition, out SlideTransition transition))
+                {
+                    throw new InvalidDataException("Transition de diapositive invalide.");
+                }
+
+                slide.Transition = transition;
+            }
+
+            slides.Add(slide);
         }
 
         return new Presentation(dto.Title, slides);
@@ -358,13 +369,45 @@ public sealed class SldsDocumentStorage : IDocumentStorage
         }
 
         ElementFrame frame = new(dto.Frame.X, dto.Frame.Y, dto.Frame.Width, dto.Frame.Height, dto.Frame.RotationDegrees);
-        return dto.Type switch
+        SlideElement element = dto.Type switch
         {
             "text" => ConvertToText(id, frame, dto),
             "shape" => ConvertToShape(id, frame, dto),
             "image" => ConvertToImage(id, frame, dto),
             _ => throw new InvalidDataException("Type d'élément inconnu.")
         };
+
+        if (dto.EntranceAnimation is not null)
+        {
+            if (!TryParseEnum(dto.EntranceAnimation, out EntranceAnimation animation))
+            {
+                throw new InvalidDataException("Animation d'entrée invalide.");
+            }
+
+            element.EntranceAnimation = animation;
+        }
+
+        if (dto.EmphasisAnimation is not null)
+        {
+            if (!TryParseEnum(dto.EmphasisAnimation, out EmphasisAnimation animation))
+            {
+                throw new InvalidDataException("Animation d'emphase invalide.");
+            }
+
+            element.EmphasisAnimation = animation;
+        }
+
+        if (dto.ExitAnimation is not null)
+        {
+            if (!TryParseEnum(dto.ExitAnimation, out ExitAnimation animation))
+            {
+                throw new InvalidDataException("Animation de sortie invalide.");
+            }
+
+            element.ExitAnimation = animation;
+        }
+
+        return element;
     }
 
     private static TextElement ConvertToText(Guid id, ElementFrame frame, ElementDto dto)
@@ -441,6 +484,7 @@ public sealed class SldsDocumentStorage : IDocumentStorage
         {
             Id = slide.Id.ToString("D"),
             Background = slide.Background.ToHex(),
+            Transition = slide.Transition.ToString(),
             Elements = slide.Elements.Select(ConvertElementToDto).ToList()
         };
 
@@ -452,6 +496,9 @@ public sealed class SldsDocumentStorage : IDocumentStorage
                 Type = "text",
                 Id = text.Id.ToString("D"),
                 Frame = ConvertFrame(text.Frame),
+                EntranceAnimation = text.EntranceAnimation.ToString(),
+                EmphasisAnimation = text.EmphasisAnimation.ToString(),
+                ExitAnimation = text.ExitAnimation.ToString(),
                 Text = text.Text,
                 FontFamily = text.FontFamily,
                 FontSizePoints = text.FontSizePoints,
@@ -465,6 +512,9 @@ public sealed class SldsDocumentStorage : IDocumentStorage
                 Type = "shape",
                 Id = shape.Id.ToString("D"),
                 Frame = ConvertFrame(shape.Frame),
+                EntranceAnimation = shape.EntranceAnimation.ToString(),
+                EmphasisAnimation = shape.EmphasisAnimation.ToString(),
+                ExitAnimation = shape.ExitAnimation.ToString(),
                 ShapeKind = shape.Kind.ToString(),
                 Fill = shape.Fill.ToHex(),
                 Stroke = shape.Stroke.ToHex(),
@@ -475,6 +525,9 @@ public sealed class SldsDocumentStorage : IDocumentStorage
                 Type = "image",
                 Id = image.Id.ToString("D"),
                 Frame = ConvertFrame(image.Frame),
+                EntranceAnimation = image.EntranceAnimation.ToString(),
+                EmphasisAnimation = image.EmphasisAnimation.ToString(),
+                ExitAnimation = image.ExitAnimation.ToString(),
                 MediaName = image.MediaName,
                 AltText = image.AltText
             },
@@ -490,4 +543,9 @@ public sealed class SldsDocumentStorage : IDocumentStorage
             Height = frame.Height,
             RotationDegrees = frame.RotationDegrees
         };
+
+    private static bool TryParseEnum<TEnum>(string value, out TEnum result)
+        where TEnum : struct, Enum =>
+        Enum.TryParse(value, ignoreCase: false, out result)
+            && Enum.IsDefined(result);
 }

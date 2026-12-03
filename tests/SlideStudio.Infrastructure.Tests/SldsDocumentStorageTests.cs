@@ -157,7 +157,7 @@ public sealed class SldsDocumentStorageTests
         string fileName = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".slds");
         try
         {
-            Slide slide = new();
+            Slide slide = new() { Transition = SlideTransition.Wipe };
             ShapeElement shape = new(
                 Guid.NewGuid(),
                 ShapeKind.Ellipse,
@@ -168,6 +168,9 @@ public sealed class SldsDocumentStorageTests
             ImageElement image = new(
                 new ElementFrame(40, 50, 300, 150),
                 "photo.png");
+            image.EntranceAnimation = EntranceAnimation.Zoom;
+            image.EmphasisAnimation = EmphasisAnimation.Grow;
+            image.ExitAnimation = ExitAnimation.Shrink;
             slide.AddElement(shape);
             slide.AddElement(image);
             Presentation presentation = new("Média", [slide]);
@@ -178,11 +181,15 @@ public sealed class SldsDocumentStorageTests
             storage.SavePackage(new DocumentPackage(presentation, media), fileName);
             Presentation restored = storage.OpenPackage(fileName).Presentation;
 
+            Assert.Equal(SlideTransition.Wipe, restored.Slides[0].Transition);
             ShapeElement restoredShape = Assert.IsType<ShapeElement>(restored.Slides[0].Elements[0]);
             Assert.Equal(ShapeKind.Ellipse, restoredShape.Kind);
             Assert.Equal(3, restoredShape.StrokeWidth);
             ImageElement restoredImage = Assert.IsType<ImageElement>(restored.Slides[0].Elements[1]);
             Assert.Equal("photo.png", restoredImage.MediaName);
+            Assert.Equal(EntranceAnimation.Zoom, restoredImage.EntranceAnimation);
+            Assert.Equal(EmphasisAnimation.Grow, restoredImage.EmphasisAnimation);
+            Assert.Equal(ExitAnimation.Shrink, restoredImage.ExitAnimation);
         }
         finally
         {

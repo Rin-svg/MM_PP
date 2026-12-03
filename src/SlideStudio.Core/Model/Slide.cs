@@ -52,6 +52,23 @@ public sealed class Slide
     /// <summary>Identifiant unique de la diapositive.</summary>
     public Guid Id { get; }
 
+    /// <summary>Transition appliquée lorsque le diaporama affiche cette diapositive.</summary>
+    public SlideTransition Transition
+    {
+        get => _transition;
+        set
+        {
+            if (!Enum.IsDefined(value))
+            {
+                throw new DocumentValidationException("La transition de la diapositive est invalide.", nameof(Transition));
+            }
+
+            _transition = value;
+        }
+    }
+
+    private SlideTransition _transition;
+
     /// <summary>Couleur de fond.</summary>
     public ArgbColor Background { get; set; }
 
@@ -143,5 +160,12 @@ public sealed class Slide
 
     /// <summary>Crée une copie profonde : nouvel identifiant de diapositive <b>et</b> nouveaux identifiants d'éléments.</summary>
     /// <returns>Diapositive indépendante de l'original (modifier l'une ne change pas l'autre).</returns>
-    public Slide Clone() => new(Guid.NewGuid(), Background, _elements.Select(element => element.Clone()));
+    public Slide Clone()
+    {
+        Slide clone = new(Guid.NewGuid(), Background, _elements.Select(element => element.Clone()))
+        {
+            Transition = Transition
+        };
+        return clone;
+    }
 }

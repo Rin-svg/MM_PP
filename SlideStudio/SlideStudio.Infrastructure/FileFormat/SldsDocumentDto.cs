@@ -49,6 +49,10 @@ public sealed class SlideDto
     [JsonPropertyName("background")]
     public string Background { get; set; } = "#FFFFFF";
 
+    /// <summary>Transition du diaporama, absente dans les anciens fichiers.</summary>
+    [JsonPropertyName("transition")]
+    public string? Transition { get; set; }
+
     /// <summary>Éléments du fond vers le premier plan.</summary>
     [JsonPropertyName("elements")]
     public List<ElementDto> Elements { get; set; } = [];
@@ -64,6 +68,18 @@ public sealed class ElementDto
     /// <summary>Identifiant stable.</summary>
     [JsonPropertyName("id")]
     public string Id { get; set; } = string.Empty;
+
+    /// <summary>Animation d'entrée facultative.</summary>
+    [JsonPropertyName("entranceAnimation")]
+    public string? EntranceAnimation { get; set; }
+
+    /// <summary>Animation d'emphase facultative.</summary>
+    [JsonPropertyName("emphasisAnimation")]
+    public string? EmphasisAnimation { get; set; }
+
+    /// <summary>Animation de sortie facultative.</summary>
+    [JsonPropertyName("exitAnimation")]
+    public string? ExitAnimation { get; set; }
 
     /// <summary>Cadre géométrique.</summary>
     [JsonPropertyName("frame")]

@@ -70,5 +70,6 @@ public sealed class ShapeElement : SlideElement
     }
 
     /// <inheritdoc />
-    public override ShapeElement Clone() => new(Guid.NewGuid(), Kind, Frame, Fill, Stroke, StrokeWidth);
+    public override ShapeElement Clone() =>
+        CopyAnimationSettingsTo(new ShapeElement(Guid.NewGuid(), Kind, Frame, Fill, Stroke, StrokeWidth));
 }

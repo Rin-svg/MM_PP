@@ -119,5 +119,6 @@ public sealed class TextElement : SlideElement
 
     /// <inheritdoc />
     public override TextElement Clone() =>
-        new(Guid.NewGuid(), Frame, Text, FontFamily, FontSizePoints, IsBold, IsItalic, Color, Alignment);
+        CopyAnimationSettingsTo(new TextElement(
+            Guid.NewGuid(), Frame, Text, FontFamily, FontSizePoints, IsBold, IsItalic, Color, Alignment));
 }
