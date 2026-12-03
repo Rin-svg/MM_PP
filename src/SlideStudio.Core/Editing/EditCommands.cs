@@ -108,6 +108,26 @@ public static class EditCommands
         new SetPropertyCommand<Slide, ArgbColor>(
             slide, nameof(Slide.Background), "Fond de la diapositive", s => s.Background, (s, v) => s.Background = v, color);
 
+    /// <summary>Change l'effet d'entrée d'un élément.</summary>
+    public static IUndoableCommand SetEntranceAnimation(SlideElement element, EntranceAnimation animation) =>
+        new SetPropertyCommand<SlideElement, EntranceAnimation>(
+            element, nameof(SlideElement.EntranceAnimation), "Animation d'entrée", e => e.EntranceAnimation, (e, v) => e.EntranceAnimation = v, animation);
+
+    /// <summary>Change l'effet d'emphase d'un élément.</summary>
+    public static IUndoableCommand SetEmphasisAnimation(SlideElement element, EmphasisAnimation animation) =>
+        new SetPropertyCommand<SlideElement, EmphasisAnimation>(
+            element, nameof(SlideElement.EmphasisAnimation), "Animation d'emphase", e => e.EmphasisAnimation, (e, v) => e.EmphasisAnimation = v, animation);
+
+    /// <summary>Change l'effet de sortie d'un élément.</summary>
+    public static IUndoableCommand SetExitAnimation(SlideElement element, ExitAnimation animation) =>
+        new SetPropertyCommand<SlideElement, ExitAnimation>(
+            element, nameof(SlideElement.ExitAnimation), "Animation de sortie", e => e.ExitAnimation, (e, v) => e.ExitAnimation = v, animation);
+
+    /// <summary>Change la transition d'une diapositive.</summary>
+    public static IUndoableCommand SetSlideTransition(Slide slide, SlideTransition transition) =>
+        new SetPropertyCommand<Slide, SlideTransition>(
+            slide, nameof(Slide.Transition), "Transition de diapositive", s => s.Transition, (s, v) => s.Transition = v, transition);
+
     /// <summary>Renomme la présentation.</summary>
     /// <param name="presentation">Présentation.</param>
     /// <param name="title">Nouveau titre.</param>

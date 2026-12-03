@@ -130,6 +130,46 @@ public sealed class SlideRendererTests
     }
 
     [Fact]
+    public void RenderAnimated_AppliesEntranceAndEmphasisEffects()
+    {
+        Slide slide = new();
+        ShapeElement shape = new(
+            Guid.NewGuid(),
+            ShapeKind.Rectangle,
+            new ElementFrame(100, 100, 200, 100),
+            ArgbColor.FromRgb(230, 40, 30),
+            ArgbColor.Transparent,
+            0)
+        {
+            EntranceAnimation = EntranceAnimation.FlyFromLeft,
+            EmphasisAnimation = EmphasisAnimation.Grow
+        };
+        slide.AddElement(shape);
+        using SlideRenderer renderer = new();
+
+        using Bitmap beforeEntrance = renderer.RenderAnimated(
+            slide,
+            new Size(1280, 720),
+            ElementAnimationPhase.Entrance,
+            0);
+        using Bitmap afterEntrance = renderer.RenderAnimated(
+            slide,
+            new Size(1280, 720),
+            ElementAnimationPhase.Entrance,
+            1);
+        using Bitmap emphasized = renderer.RenderAnimated(
+            slide,
+            new Size(1280, 720),
+            ElementAnimationPhase.Emphasis,
+            0.5);
+
+        Assert.NotEqual(
+            beforeEntrance.GetPixel(150, 150).ToArgb(),
+            afterEntrance.GetPixel(150, 150).ToArgb());
+        Assert.Equal(Color.FromArgb(230, 40, 30).ToArgb(), emphasized.GetPixel(95, 150).ToArgb());
+    }
+
+    [Fact]
     public void Render_PreservesAspectRatioAndLeavesLetterboxTransparent()
     {
         Slide slide = new();

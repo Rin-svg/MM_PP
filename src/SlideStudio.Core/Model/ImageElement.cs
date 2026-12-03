@@ -60,5 +60,6 @@ public sealed class ImageElement : SlideElement
     }
 
     /// <inheritdoc />
-    public override ImageElement Clone() => new(Guid.NewGuid(), Frame, MediaName, AltText);
+    public override ImageElement Clone() =>
+        CopyAnimationSettingsTo(new ImageElement(Guid.NewGuid(), Frame, MediaName, AltText));
 }

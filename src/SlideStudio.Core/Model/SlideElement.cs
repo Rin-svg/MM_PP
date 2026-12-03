@@ -12,6 +12,9 @@ namespace SlideStudio.Core.Model;
 public abstract class SlideElement
 {
     private ElementFrame _frame;
+    private EntranceAnimation _entranceAnimation;
+    private EmphasisAnimation _emphasisAnimation;
+    private ExitAnimation _exitAnimation;
 
     /// <summary>Initialise l'identité et le cadre (validés).</summary>
     /// <param name="id">Identifiant unique, jamais <see cref="Guid.Empty"/>.</param>
@@ -32,6 +35,51 @@ public abstract class SlideElement
     /// <summary>Identifiant unique de l'élément (stable pendant toute sa vie).</summary>
     public Guid Id { get; }
 
+    /// <summary>Effet d'entrée joué pendant le diaporama.</summary>
+    public EntranceAnimation EntranceAnimation
+    {
+        get => _entranceAnimation;
+        set
+        {
+            if (!Enum.IsDefined(value))
+            {
+                throw new DocumentValidationException("L'animation d'entrée est invalide.", nameof(EntranceAnimation));
+            }
+
+            _entranceAnimation = value;
+        }
+    }
+
+    /// <summary>Effet d'emphase joué pendant le diaporama.</summary>
+    public EmphasisAnimation EmphasisAnimation
+    {
+        get => _emphasisAnimation;
+        set
+        {
+            if (!Enum.IsDefined(value))
+            {
+                throw new DocumentValidationException("L'animation d'emphase est invalide.", nameof(EmphasisAnimation));
+            }
+
+            _emphasisAnimation = value;
+        }
+    }
+
+    /// <summary>Effet de sortie joué pendant le diaporama.</summary>
+    public ExitAnimation ExitAnimation
+    {
+        get => _exitAnimation;
+        set
+        {
+            if (!Enum.IsDefined(value))
+            {
+                throw new DocumentValidationException("L'animation de sortie est invalide.", nameof(ExitAnimation));
+            }
+
+            _exitAnimation = value;
+        }
+    }
+
     /// <summary>Position, taille et rotation. L'affectation est validée : une valeur refusée ne change rien.</summary>
     /// <exception cref="DocumentValidationException">Le cadre est hors limites ou contient NaN/infini.</exception>
     public ElementFrame Frame
@@ -47,4 +95,14 @@ public abstract class SlideElement
     /// <summary>Crée une copie profonde avec un <b>nouvel</b> identifiant (copier-coller, duplication de diapositive).</summary>
     /// <returns>Copie indépendante de l'original.</returns>
     public abstract SlideElement Clone();
+
+    /// <summary>Recopie les réglages d'animation dans une copie.</summary>
+    protected T CopyAnimationSettingsTo<T>(T clone)
+        where T : SlideElement
+    {
+        clone.EntranceAnimation = EntranceAnimation;
+        clone.EmphasisAnimation = EmphasisAnimation;
+        clone.ExitAnimation = ExitAnimation;
+        return clone;
+    }
 }

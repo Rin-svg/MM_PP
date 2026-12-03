@@ -27,6 +27,43 @@ public sealed class SlideRenderer : IDisposable
 
     /// <summary>Dessine une diapositive en conservant ses proportions dans la zone donnée.</summary>
     public void Draw(Graphics graphics, Slide slide, RectangleF bounds)
+        => DrawCore(graphics, slide, bounds, null, 1);
+
+    /// <summary>Dessine une image intermédiaire pendant une animation d'élément.</summary>
+    public Bitmap RenderAnimated(Slide slide, Size size, ElementAnimationPhase phase, double progress)
+    {
+        ArgumentNullException.ThrowIfNull(slide);
+        if (size.Width <= 0 || size.Height <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(size), "La taille du rendu doit être positive.");
+        }
+
+        if (!double.IsFinite(progress))
+        {
+            throw new ArgumentOutOfRangeException(nameof(progress));
+        }
+
+        Bitmap bitmap = new(size.Width, size.Height, PixelFormat.Format32bppPArgb);
+        try
+        {
+            using Graphics graphics = Graphics.FromImage(bitmap);
+            graphics.Clear(Color.Transparent);
+            DrawCore(graphics, slide, new RectangleF(PointF.Empty, size), phase, Math.Clamp(progress, 0, 1));
+            return bitmap;
+        }
+        catch
+        {
+            bitmap.Dispose();
+            throw;
+        }
+    }
+
+    private void DrawCore(
+        Graphics graphics,
+        Slide slide,
+        RectangleF bounds,
+        ElementAnimationPhase? animationPhase,
+        double animationProgress)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         ArgumentNullException.ThrowIfNull(slide);
@@ -59,7 +96,7 @@ public sealed class SlideRenderer : IDisposable
 
             foreach (SlideElement element in slide.Elements)
             {
-                DrawElement(graphics, element);
+                DrawElement(graphics, element, animationPhase, animationProgress);
             }
         }
         finally
@@ -111,12 +148,21 @@ public sealed class SlideRenderer : IDisposable
     /// <inheritdoc />
     public void Dispose() => ClearImages();
 
-    private void DrawElement(Graphics graphics, SlideElement element)
+    private void DrawElement(
+        Graphics graphics,
+        SlideElement element,
+        ElementAnimationPhase? animationPhase = null,
+        double progress = 1)
     {
         ElementFrame frame = element.Frame;
+        (float offsetX, float offsetY, float scale, float extraRotation, float opacity) =
+            GetAnimationTransform(element, animationPhase, progress);
         GraphicsState state = graphics.Save();
-        graphics.TranslateTransform((float)(frame.X + frame.Width / 2), (float)(frame.Y + frame.Height / 2));
-        graphics.RotateTransform((float)frame.RotationDegrees);
+        graphics.TranslateTransform(
+            (float)(frame.X + frame.Width / 2) + offsetX,
+            (float)(frame.Y + frame.Height / 2) + offsetY);
+        graphics.ScaleTransform(scale, scale);
+        graphics.RotateTransform((float)frame.RotationDegrees + extraRotation);
         RectangleF bounds = new(
             (float)(-frame.Width / 2),
             (float)(-frame.Height / 2),
@@ -126,25 +172,25 @@ public sealed class SlideRenderer : IDisposable
         switch (element)
         {
             case TextElement text:
-                DrawText(graphics, text, bounds);
+                DrawText(graphics, text, bounds, opacity);
                 break;
             case ShapeElement shape:
-                DrawShape(graphics, shape, bounds);
+                DrawShape(graphics, shape, bounds, opacity);
                 break;
             case ImageElement image:
-                DrawImage(graphics, image, bounds);
+                DrawImage(graphics, image, bounds, opacity);
                 break;
         }
 
         graphics.Restore(state);
     }
 
-    private static void DrawText(Graphics graphics, TextElement element, RectangleF bounds)
+    private static void DrawText(Graphics graphics, TextElement element, RectangleF bounds, float opacity)
     {
         FontStyle style = (element.IsBold ? FontStyle.Bold : FontStyle.Regular)
             | (element.IsItalic ? FontStyle.Italic : FontStyle.Regular);
         using Font font = new(element.FontFamily, (float)element.FontSizePoints, style, GraphicsUnit.Point);
-        using SolidBrush brush = new(ToDrawingColor(element.Color));
+        using SolidBrush brush = new(ToDrawingColor(element.Color, opacity));
         using StringFormat format = new()
         {
             Alignment = element.Alignment switch
@@ -163,10 +209,10 @@ public sealed class SlideRenderer : IDisposable
         graphics.Restore(state);
     }
 
-    private static void DrawShape(Graphics graphics, ShapeElement element, RectangleF bounds)
+    private static void DrawShape(Graphics graphics, ShapeElement element, RectangleF bounds, float opacity)
     {
-        using SolidBrush fill = new(ToDrawingColor(element.Fill));
-        using Pen stroke = new(ToDrawingColor(element.Stroke), (float)element.StrokeWidth)
+        using SolidBrush fill = new(ToDrawingColor(element.Fill, opacity));
+        using Pen stroke = new(ToDrawingColor(element.Stroke, opacity), (float)element.StrokeWidth)
         {
             LineJoin = LineJoin.Round
         };
@@ -202,7 +248,7 @@ public sealed class SlideRenderer : IDisposable
         }
     }
 
-    private void DrawImage(Graphics graphics, ImageElement element, RectangleF bounds)
+    private void DrawImage(Graphics graphics, ImageElement element, RectangleF bounds, float opacity)
     {
         bool disposeAfterDrawing = false;
         if (!_images.TryGetValue(element.MediaName, out Image? image))
@@ -235,7 +281,24 @@ public sealed class SlideRenderer : IDisposable
 
         try
         {
-            graphics.DrawImage(image, bounds);
+            if (opacity >= 0.999f)
+            {
+                graphics.DrawImage(image, bounds);
+            }
+            else
+            {
+                using ImageAttributes attributes = new();
+                attributes.SetColorMatrix(new ColorMatrix { Matrix33 = Math.Clamp(opacity, 0, 1) });
+                graphics.DrawImage(
+                    image,
+                    Rectangle.Round(bounds),
+                    0,
+                    0,
+                    image.Width,
+                    image.Height,
+                    GraphicsUnit.Pixel,
+                    attributes);
+            }
         }
         finally
         {
@@ -294,5 +357,61 @@ public sealed class SlideRenderer : IDisposable
         _cachedImageBytes = 0;
     }
 
-    private static Color ToDrawingColor(ArgbColor color) => Color.FromArgb(color.A, color.R, color.G, color.B);
+    private static (float X, float Y, float Scale, float Rotation, float Opacity) GetAnimationTransform(
+        SlideElement element,
+        ElementAnimationPhase? phase,
+        double progress)
+    {
+        if (phase is null)
+        {
+            return (0, 0, 1, 0, 1);
+        }
+
+        float amount = (float)progress;
+        ElementFrame frame = element.Frame;
+        float distanceX = (float)Math.Max(frame.Width, Presentation.SlideWidth);
+        float distanceY = (float)Math.Max(frame.Height, Presentation.SlideHeight);
+        return phase switch
+        {
+            ElementAnimationPhase.Entrance => element.EntranceAnimation switch
+            {
+                EntranceAnimation.Fade => (0, 0, 1, 0, amount),
+                EntranceAnimation.FlyFromLeft => (-distanceX * (1 - amount), 0, 1, 0, 1),
+                EntranceAnimation.FlyFromRight => (distanceX * (1 - amount), 0, 1, 0, 1),
+                EntranceAnimation.FlyFromBottom => (0, distanceY * (1 - amount), 1, 0, 1),
+                EntranceAnimation.Zoom => (0, 0, 0.15f + 0.85f * amount, 0, 1),
+                _ => (0, 0, 1, 0, 1)
+            },
+            ElementAnimationPhase.Emphasis => element.EmphasisAnimation switch
+            {
+                EmphasisAnimation.Pulse => (0, 0, 1 + 0.12f * MathF.Sin(amount * MathF.PI * 2), 0, 1),
+                EmphasisAnimation.Grow => (0, 0, 1 + 0.2f * MathF.Sin(amount * MathF.PI), 0, 1),
+                EmphasisAnimation.Spin => (0, 0, 1, 360 * amount, 1),
+                _ => (0, 0, 1, 0, 1)
+            },
+            ElementAnimationPhase.Exit => element.ExitAnimation switch
+            {
+                ExitAnimation.Fade => (0, 0, 1, 0, 1 - amount),
+                ExitAnimation.FlyToLeft => (-distanceX * amount, 0, 1, 0, 1),
+                ExitAnimation.FlyToRight => (distanceX * amount, 0, 1, 0, 1),
+                ExitAnimation.Shrink => (0, 0, 1 - 0.85f * amount, 0, 1),
+                _ => (0, 0, 1, 0, 1)
+            },
+            _ => (0, 0, 1, 0, 1)
+        };
+    }
+
+    private static Color ToDrawingColor(ArgbColor color, float opacity = 1) =>
+        Color.FromArgb((int)(color.A * Math.Clamp(opacity, 0, 1)), color.R, color.G, color.B);
+}
+
+/// <summary>Phase de lecture des animations d'un élément.</summary>
+public enum ElementAnimationPhase
+{
+    /// <summary>Apparition de l'élément.</summary>
+    Entrance,
+    /// <summary>Accentuation visuelle de l'élément.</summary>
+    Emphasis,
+    /// <summary>Départ de l'élément.</summary>
+    Exit
 }

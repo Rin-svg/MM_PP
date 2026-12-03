@@ -44,6 +44,10 @@ public partial class Form1 : Form, IMainView, ISelectionView
     private readonly ListBox _elementList = new();
     private readonly ComboBox _fontFamilyEditor = new();
     private readonly ComboBox _textAlignmentEditor = new();
+    private readonly ComboBox _entranceAnimationEditor = new();
+    private readonly ComboBox _emphasisAnimationEditor = new();
+    private readonly ComboBox _exitAnimationEditor = new();
+    private readonly ComboBox _slideTransitionEditor = new();
     private readonly NumericUpDown _fontSizeEditor = new();
     private readonly NumericUpDown _shapeStrokeWidthEditor = new();
     private readonly CheckBox _boldEditor = new();
@@ -158,6 +162,13 @@ public partial class Form1 : Form, IMainView, ISelectionView
                 : ToDrawingColor(selectedSlide.Background);
             _backgroundButton.SetSwatchColor(_backgroundButton.BackColor);
             _backgroundButton.Enabled = selectedSlide is not null;
+            _slideTransitionEditor.Enabled = selectedSlide is not null;
+            if (selectedSlide is not null)
+            {
+                _slideTransitionEditor.SelectedItem = _slideTransitionEditor.Items
+                    .Cast<AnimationOption<SlideTransition>>()
+                    .Single(option => option.Value == selectedSlide.Transition);
+            }
             _slideSurface.Invalidate();
 
             if (_selectionPresenter is not null && selectedSlide is not null)
@@ -241,6 +252,14 @@ public partial class Form1 : Form, IMainView, ISelectionView
             _shapeFillButton.Enabled = isShape;
             _shapeStrokeButton.Enabled = isShape;
             _shapeStrokeWidthEditor.Enabled = isShape;
+            bool hasSelection = selection.Count > 0;
+            _entranceAnimationEditor.Enabled = hasSelection;
+            _emphasisAnimationEditor.Enabled = hasSelection;
+            _exitAnimationEditor.Enabled = hasSelection;
+
+            SetAnimationSelection(_entranceAnimationEditor, selection.Select(element => element.EntranceAnimation));
+            SetAnimationSelection(_emphasisAnimationEditor, selection.Select(element => element.EmphasisAnimation));
+            SetAnimationSelection(_exitAnimationEditor, selection.Select(element => element.ExitAnimation));
 
             if (isText)
             {
@@ -1143,6 +1162,79 @@ public partial class Form1 : Form, IMainView, ISelectionView
         AddPropertyRow(shapeLayout, 2, "Épaisseur", _shapeStrokeWidthEditor);
         shapeGroup.Controls.Add(shapeLayout);
 
+        RoundedGroupBox animationGroup = new()
+        {
+            Text = "Animations des éléments",
+            Dock = DockStyle.Top,
+            Height = 178,
+            Padding = new Padding(8)
+        };
+        ConfigureAnimationEditor(
+            _entranceAnimationEditor,
+            Enum.GetValues<EntranceAnimation>(),
+            GetAnimationLabel,
+            "Animation d'entrée des éléments sélectionnés");
+        ConfigureAnimationEditor(
+            _emphasisAnimationEditor,
+            Enum.GetValues<EmphasisAnimation>(),
+            GetAnimationLabel,
+            "Animation d'emphase des éléments sélectionnés");
+        ConfigureAnimationEditor(
+            _exitAnimationEditor,
+            Enum.GetValues<ExitAnimation>(),
+            GetAnimationLabel,
+            "Animation de sortie des éléments sélectionnés");
+        _entranceAnimationEditor.SelectionChangeCommitted += (_, _) =>
+            ApplyAnimationToSelection(
+                _entranceAnimationEditor,
+                element => EditCommands.SetEntranceAnimation(element, GetSelectedAnimation<EntranceAnimation>(_entranceAnimationEditor)));
+        _emphasisAnimationEditor.SelectionChangeCommitted += (_, _) =>
+            ApplyAnimationToSelection(
+                _emphasisAnimationEditor,
+                element => EditCommands.SetEmphasisAnimation(element, GetSelectedAnimation<EmphasisAnimation>(_emphasisAnimationEditor)));
+        _exitAnimationEditor.SelectionChangeCommitted += (_, _) =>
+            ApplyAnimationToSelection(
+                _exitAnimationEditor,
+                element => EditCommands.SetExitAnimation(element, GetSelectedAnimation<ExitAnimation>(_exitAnimationEditor)));
+        TableLayoutPanel animationLayout = CreatePropertyLayout(3);
+        AddPropertyRow(animationLayout, 0, "Entrée", _entranceAnimationEditor);
+        AddPropertyRow(animationLayout, 1, "Emphase", _emphasisAnimationEditor);
+        AddPropertyRow(animationLayout, 2, "Sortie", _exitAnimationEditor);
+        animationGroup.Controls.Add(animationLayout);
+
+        RoundedGroupBox transitionGroup = new()
+        {
+            Text = "Transition de la diapositive",
+            Dock = DockStyle.Top,
+            Height = 82,
+            Padding = new Padding(8)
+        };
+        ConfigureAnimationEditor(
+            _slideTransitionEditor,
+            Enum.GetValues<SlideTransition>(),
+            GetAnimationLabel,
+            "Transition de la diapositive sélectionnée");
+        _slideTransitionEditor.SelectionChangeCommitted += (_, _) =>
+        {
+            if (_updatingView || _presenter.SelectedSlide is not { } slide)
+            {
+                return;
+            }
+
+            try
+            {
+                _presenter.History.Execute(
+                    EditCommands.SetSlideTransition(slide, GetSelectedAnimation<SlideTransition>(_slideTransitionEditor)));
+            }
+            catch (DocumentValidationException exception)
+            {
+                ShowUiError(exception.Message);
+            }
+        };
+        transitionGroup.Controls.Add(_slideTransitionEditor);
+
+        properties.Controls.Add(animationGroup);
+        properties.Controls.Add(transitionGroup);
         properties.Controls.Add(shapeGroup);
         properties.Controls.Add(_textColorButton);
         properties.Controls.Add(textGroup);
@@ -1155,6 +1247,81 @@ public partial class Form1 : Form, IMainView, ISelectionView
         properties.Controls.Add(propertiesHeader);
         return properties;
     }
+
+    private static void ConfigureAnimationEditor<T>(
+        ComboBox editor,
+        IEnumerable<T> values,
+        Func<T, string> getLabel,
+        string accessibleName)
+        where T : struct, Enum
+    {
+        editor.Dock = DockStyle.Fill;
+        editor.DropDownStyle = ComboBoxStyle.DropDownList;
+        editor.DisplayMember = nameof(AnimationOption<T>.Label);
+        editor.AccessibleName = accessibleName;
+        editor.Items.AddRange(values
+            .Select(value => new AnimationOption<T>(value, getLabel(value)))
+            .ToArray());
+    }
+
+    private static void SetAnimationSelection<T>(ComboBox editor, IEnumerable<T> selectedValues)
+        where T : struct, Enum
+    {
+        T[] values = selectedValues.ToArray();
+        editor.SelectedItem = values.Length > 0 && values.All(value => EqualityComparer<T>.Default.Equals(value, values[0]))
+            ? editor.Items.Cast<AnimationOption<T>>().Single(option => EqualityComparer<T>.Default.Equals(option.Value, values[0]))
+            : null;
+    }
+
+    private static T GetSelectedAnimation<T>(ComboBox editor)
+        where T : struct, Enum =>
+        editor.SelectedItem is AnimationOption<T> option
+            ? option.Value
+            : throw new InvalidOperationException("Aucun effet d'animation n'est sélectionné.");
+
+    private void ApplyAnimationToSelection(
+        ComboBox editor,
+        Func<SlideElement, IUndoableCommand> createCommand)
+    {
+        if (_updatingSelectionView || _selectionPresenter is null || editor.SelectedItem is null)
+        {
+            return;
+        }
+
+        try
+        {
+            foreach (SlideElement element in _selectionPresenter.Selection)
+            {
+                _presenter.History.Execute(createCommand(element));
+            }
+        }
+        catch (DocumentValidationException exception)
+        {
+            ShowUiError(exception.Message);
+        }
+    }
+
+    private static string GetAnimationLabel<T>(T animation)
+        where T : struct, Enum =>
+        animation.ToString() switch
+        {
+            "None" => "Aucun",
+            "Fade" => "Fondu",
+            "FlyFromLeft" => "Entrée depuis la gauche",
+            "FlyFromRight" => "Entrée depuis la droite",
+            "FlyFromBottom" => "Entrée depuis le bas",
+            "Zoom" => "Zoom",
+            "Pulse" => "Pulsation",
+            "Grow" => "Agrandir",
+            "Spin" => "Rotation",
+            "FlyToLeft" => "Sortie vers la gauche",
+            "FlyToRight" => "Sortie vers la droite",
+            "Shrink" => "Rétrécir",
+            "PushLeft" => "Pousser vers la gauche",
+            "PushRight" => "Pousser vers la droite",
+            "Wipe" => "Balayage",
+            _ => animation.ToString()
+        };
 
     private static Label CreatePropertyLabel(string text) => new()
     {
@@ -1904,6 +2071,8 @@ public partial class Form1 : Form, IMainView, ISelectionView
     }
 
     private sealed record AlignmentOption(TextAlignment Alignment, string Label);
+
+    private sealed record AnimationOption<T>(T Value, string Label);
 
     private sealed class BrandMark : Control
     {
